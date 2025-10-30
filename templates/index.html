@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Management System</title>
+    <style>
+        body { font-family: Arial; margin: 40px; background: #f7f7f7; }
+        h1 { color: #333; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+        th { background-color: #eee; }
+        input { padding: 5px; margin: 4px; }
+        button { padding: 6px 10px; margin: 2px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Student Management System</h1>
+
+    <h3>Add New Student</h3>
+    <input type="text" id="name" placeholder="Name">
+    <input type="number" id="age" placeholder="Age">
+    <input type="text" id="grade" placeholder="Grade">
+    <button onclick="addStudent()">Add</button>
+
+    <h3>Students List</h3>
+    <table id="studentsTable">
+        <thead>
+            <tr><th>ID</th><th>Name</th><th>Age</th><th>Grade</th><th>Actions</th></tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+<script>
+const API_URL = '/students';
+
+async function loadStudents() {
+    const res = await fetch(API_URL);
+    const students = await res.json();
+    const tbody = document.querySelector('#studentsTable tbody');
+    tbody.innerHTML = '';
+    students.forEach(s => {
+        const row = `<tr>
+            <td>${s.id}</td>
+            <td><input id="name-${s.id}" value="${s.name}"></td>
+            <td><input id="age-${s.id}" type="number" value="${s.age}"></td>
+            <td><input id="grade-${s.id}" value="${s.grade}"></td>
+            <td>
+                <button onclick="updateStudent(${s.id})">Update</button>
+                <button onclick="deleteStudent(${s.id})">Delete</button>
+            </td>
+        </tr>`;
+        tbody.innerHTML += row;
+    });
+}
+
+async function addStudent() {
+    const name = document.getElementById('name').value;
+    const age = document.getElementById('age').value;
+    const grade = document.getElementById('grade').value;
+
+    await fetch(API_URL, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({name, age, grade})
+    });
+    loadStudents();
+}
+
+async function updateStudent(id) {
+    const name = document.getElementById(`name-${id}`).value;
+    const age = document.getElementById(`age-${id}`).value;
+    const grade = document.getElementById(`grade-${id}`).value;
+
+    await fetch(`${API_URL}/${id}`, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({name, age, grade})
+    });
+    loadStudents();
+}
+
+async function deleteStudent(id) {
+    await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+    loadStudents();
+}
+
+loadStudents();
+</script>
+</body>
+</html>
