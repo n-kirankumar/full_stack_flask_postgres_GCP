@@ -13,6 +13,7 @@ def get_db_connection():
     )
     return conn
 
+
 # --- Frontend route ---
 @app.route('/')
 def home():
@@ -20,6 +21,8 @@ def home():
 
 # --- GET all students ---
 @app.route('/students', methods=['GET'])
+
+
 def get_students():
     conn = get_db_connection()
     cur = conn.cursor()
@@ -37,6 +40,7 @@ def get_students():
             'grade': row[3]
         })
     return jsonify(result), 200
+
 
 # --- POST new student ---
 @app.route('/students', methods=['POST'])
@@ -74,6 +78,7 @@ def update_student(id):
     conn.close()
 
     return jsonify({'message': 'Student updated successfully!'}), 200
+
 
 # --- DELETE student ---
 @app.route('/students/<int:id>', methods=['DELETE'])
