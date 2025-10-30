@@ -3,6 +3,7 @@ import psycopg2
 
 app = Flask(__name__)
 
+
 # --- Database Connection Function ---
 def get_db_connection():
     conn = psycopg2.connect(
@@ -19,10 +20,9 @@ def get_db_connection():
 def home():
     return render_template('index.html')
 
+
 # --- GET all students ---
 @app.route('/students', methods=['GET'])
-
-
 def get_students():
     conn = get_db_connection()
     cur = conn.cursor()
@@ -52,14 +52,17 @@ def add_student():
 
     conn = get_db_connection()
     cur = conn.cursor()
-    cur.execute('INSERT INTO students (name, age, grade) VALUES (%s, %s, %s) RETURNING id;',
-                (name, age, grade))
+    cur.execute(
+        'INSERT INTO students (name, age, grade) VALUES (%s, %s, %s) RETURNING id;',
+        (name, age, grade)
+    )
     new_id = cur.fetchone()[0]
     conn.commit()
     cur.close()
     conn.close()
 
     return jsonify({'message': 'Student added successfully!', 'id': new_id}), 201
+
 
 # --- PUT (update all fields) ---
 @app.route('/students/<int:id>', methods=['PUT'])
@@ -71,8 +74,10 @@ def update_student(id):
 
     conn = get_db_connection()
     cur = conn.cursor()
-    cur.execute('UPDATE students SET name=%s, age=%s, grade=%s WHERE id=%s;',
-                (name, age, grade, id))
+    cur.execute(
+        'UPDATE students SET name=%s, age=%s, grade=%s WHERE id=%s;',
+        (name, age, grade, id)
+    )
     conn.commit()
     cur.close()
     conn.close()
